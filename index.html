@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>IPCI SERVICE - Commande</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      color: #222;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 30px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.10);
+    }
+
+    h1 {
+      text-align: center;
+      color: #0757a0;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      margin-bottom: 7px;
+      font-weight: bold;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .prix {
+      margin-top: 20px;
+      padding: 15px;
+      background: #eef6ff;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      color: #0757a0;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 15px;
+      border: none;
+      border-radius: 8px;
+      background: #0757a0;
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #06447c;
+    }
+
+    button:disabled {
+      background: #999;
+      cursor: not-allowed;
+    }
+
+    #message {
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+      display: none;
+    }
+
+    .success {
+      background: #d9f7df;
+      color: #126b25;
+    }
+
+    .error {
+      background: #ffdede;
+      color: #a00000;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>IPCI SERVICE</h1>
+
+    <p class="subtitle">
+      Commandez votre abonnement IPTV
+    </p>
+
+    <form id="commandeForm">
+
+      <label for="nom">Nom complet</label>
+      <input
+        type="text"
+        id="nom"
+        name="nom"
+        placeholder="Votre nom complet"
+        required
+      >
+
+      <label for="telephone">Numéro de téléphone</label>
+      <input
+        type="tel"
+        id="telephone"
+        name="telephone"
+        placeholder="Ex : 0700000000"
+        required
+      >
+
+      <label for="offre">Choisissez votre offre</label>
+
+      <select id="offre" name="offre" required>
+
+        <option value="">
+          -- Sélectionnez une offre --
+        </option>
+
+        <option value="IPTV 6 mois" data-prix="20000">
+          IPTV 6 mois - 20 000 FCFA
+        </option>
+
+        <option value="IPTV 1 an" data-prix="30000">
+          IPTV 1 an - 30 000 FCFA
+        </option>
+
+        <option value="Box TV Android" data-prix="25000">
+          Box TV Android - 25 000 FCFA
+        </option>
+
+      </select>
+
+      <div class="prix">
+        Montant :
+        <span id="montant">0</span> FCFA
+      </div>
+
+      <label for="paiement">Mode de paiement</label>
+
+      <select id="paiement" name="paiement" required>
+
+        <option value="">
+          -- Choisissez --
+        </option>
+
+        <option value="Orange Money">
+          Orange Money
+        </option>
+
+        <option value="MTN Money">
+          MTN Money
+        </option>
+
+        <option value="Wave">
+          Wave
+        </option>
+
+      </select>
+
+      <label for="messageClient">Message</label>
+
+      <textarea
+        id="messageClient"
+        name="message"
+        placeholder="Message supplémentaire (facultatif)"
+      ></textarea>
+
+      <button type="submit" id="payerBtn">
+        Payer maintenant
+      </button>
+
+    </form>
+
+    <div id="message"></div>
+
+  </div>
+
+
+  <script>
+
+    const offre = document.getElementById("offre");
+    const montant = document.getElementById("montant");
+    const form = document.getElementById("commandeForm");
+    const bouton = document.getElementById("payerBtn");
+    const message = document.getElementById("message");
+
+
+    // Affichage automatique du prix
+    offre.addEventListener("change", function () {
+
+      const option =
+        offre.options[offre.selectedIndex];
+
+      const prix =
+        option.getAttribute("data-prix") || 0;
+
+      montant.textContent =
+        Number(prix).toLocaleString("fr-FR");
+
+    });
+
+
+    // Paiement
+    form.addEventListener("submit", async function (e) {
+
+      e.preventDefault();
+
+      bouton.disabled = true;
+      bouton.textContent = "Création du paiement...";
+
+      message.style.display = "none";
+
+
+      const option =
+        offre.options[offre.selectedIndex];
+
+      const prix =
+        Number(option.getAttribute("data-prix") || 0);
+
+
+      const donnees = {
+
+        nom:
+          document.getElementById("nom").value.trim(),
+
+        telephone:
+          document.getElementById("telephone").value.trim(),
+
+        offre:
+          offre.value,
+
+        prix:
+          prix,
+
+        paiement:
+          document.getElementById("paiement").value,
+
+        message:
+          document.getElementById("messageClient").value.trim()
+
+      };
+
+
+      try {
+
+        const response = await fetch(
+          "/.netlify/functions/create-paiement",
+          {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(donnees)
+          }
+        );
+
+
+        const texte =
+          await response.text();
+
+        let resultat;
+
+
+        try {
+
+          resultat = JSON.parse(texte);
+
+        } catch (erreur) {
+
+          throw new Error(
+            "Le serveur n'a pas renvoyé une réponse JSON."
+          );
+
+        }
+
+
+        if (!response.ok) {
+
+          throw new Error(
+            resultat.error ||
+            "Erreur lors de la création du paiement."
+          );
+
+        }
+
+
+        if (
+          resultat.success &&
+          resultat.url
+        ) {
+
+          window.location.href =
+            resultat.url;
+
+        } else {
+
+          throw new Error(
+            resultat.error ||
+            "Lien de paiement introuvable."
+          );
+
+        }
+
+      } catch (erreur) {
+
+        message.className = "error";
+
+        message.textContent =
+          "Erreur : " + erreur.message;
+
+        message.style.display = "block";
+
+        bouton.disabled = false;
+        bouton.textContent = "Payer maintenant";
+
+      }
+
+    });
+
+  </script>
+
+</body>
+</html>
